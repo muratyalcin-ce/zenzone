@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: zenzone
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/zenzone?escapeSyntaxCallMode=call}
+    username: ${DB_USER:zenzone}
+    password: ${DB_PASSWORD:zenzone}
+    hikari:
+      maximum-pool-size: 5
+      data-source-properties:
+        escapeSyntaxCallMode: call
+  thymeleaf:
+    cache: false
+  web:
+    locale: tr_TR
+    locale-resolver: fixed
+  mvc:
+    format:
+      date: iso
+      date-time: iso
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+
+logging:
+  level:
+    org.springframework.jdbc.core: INFO

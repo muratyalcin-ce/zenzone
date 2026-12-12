@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · ZenZone'">ZenZone</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" th:href="@{/dashboard}">
+            <span class="brand-mark">Z</span>
+            <span>
+                <strong>ZenZone</strong>
+                <small>Kişisel Ajanda</small>
+            </span>
+        </a>
+
+        <nav>
+            <div class="nav-group">
+                <span class="nav-label">Ajanda</span>
+                <a class="nav-link" th:classappend="${activeNav == 'dashboard'} ? 'active'" th:href="@{/dashboard}">
+                    <span class="nav-dot"></span> Gösterge Paneli
+                </a>
+                <a class="nav-link" th:classappend="${activeNav == 'events'} ? 'active'" th:href="@{/events}">
+                    <span class="nav-dot"></span> Etkinlikler
+                </a>
+                <a class="nav-link" th:classappend="${activeNav == 'categories'} ? 'active'" th:href="@{/categories}">
+                    <span class="nav-dot"></span> Kategoriler
+                </a>
+                <a class="nav-link" th:classappend="${activeNav == 'tags'} ? 'active'" th:href="@{/tags}">
+                    <span class="nav-dot"></span> Etiketler
+                </a>
+                <a class="nav-link" th:classappend="${activeNav == 'reports'} ? 'active'" th:href="@{/reports}">
+                    <span class="nav-dot"></span> Raporlar
+                </a>
+            </div>
+
+            <div class="nav-group" th:if="${isAdmin}">
+                <span class="nav-label">Yönetim</span>
+                <a class="nav-link" th:classappend="${activeNav == 'admin-users'} ? 'active'" th:href="@{/admin/users}">
+                    <span class="nav-dot"></span> Kullanıcılar
+                </a>
+                <a class="nav-link" th:classappend="${activeNav == 'admin-reports'} ? 'active'" th:href="@{/admin/reports}">
+                    <span class="nav-dot"></span> Yönetici Raporları
+                </a>
+                <a class="nav-link" th:classappend="${activeNav == 'admin-audit'} ? 'active'" th:href="@{/admin/audit}">
+                    <span class="nav-dot"></span> Denetim Kaydı
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-user" th:if="${currentUser != null}">
+            <span class="avatar" th:text="${currentUser.initials}">DK</span>
+            <div style="min-width:0">
+                <strong th:text="${currentUser.fullName}">Demo Kullanıcı</strong>
+                <small th:text="${currentUser.roleLabel}">Kullanıcı</small>
+                <div class="sidebar-actions">
+                    <a th:href="@{/profile}">Profil</a>
+                    <form th:action="@{/logout}" method="post" class="inline-form">
+                        <button type="submit">Çıkış</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div th:if="${success}" class="flash flash-success" th:text="${success}"></div>
+        <div th:if="${error}" class="flash flash-error" th:text="${error}"></div>
+        <div th:replace="${content}"></div>
+    </main>
+</div>
+</body>
+</html>

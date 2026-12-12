@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Profil', ~{::section})}">
+<body>
+<section th:fragment="content">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Hesap</p>
+            <h1>Profil</h1>
+            <p class="subtitle">Kişisel bilgilerinizi ve şifrenizi güncelleyin.</p>
+        </div>
+    </div>
+
+    <div class="grid grid-2">
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h2>Profil bilgileri</h2>
+                    <p>Görünen ad ve e-posta adresiniz.</p>
+                </div>
+            </div>
+            <form th:action="@{/profile}" th:object="${profileForm}" method="post" class="card-body">
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert-error">
+                    <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+                </div>
+
+                <div class="form-grid" style="grid-template-columns: 1fr;">
+                    <div class="field">
+                        <label>Kullanıcı adı</label>
+                        <input type="text" th:value="${currentUser.username}" disabled>
+                        <span class="hint">Kullanıcı adı değiştirilemez.</span>
+                    </div>
+                    <div class="field">
+                        <label for="fullName">Ad soyad</label>
+                        <input id="fullName" type="text" th:field="*{fullName}">
+                        <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="email">E-posta</label>
+                        <input id="email" type="email" th:field="*{email}">
+                        <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">Profili kaydet</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="stack">
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2>Hesap özeti</h2>
+                        <p>Rol ve kayıt bilgileri.</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row" style="margin-bottom: 14px;">
+                        <span class="avatar" th:text="${currentUser.initials}">DK</span>
+                        <div>
+                            <div class="table-title" th:text="${currentUser.fullName}">Demo Kullanıcı</div>
+                            <div class="table-sub" th:text="|@${currentUser.username}|">@demo</div>
+                        </div>
+                    </div>
+                    <div class="stack small">
+                        <div class="row" style="justify-content: space-between;">
+                            <span class="muted">Rol</span>
+                            <span class="role-pill" th:classappend="${currentUser.admin ? 'role-admin' : 'role-user'}"
+                                  th:text="${currentUser.roleLabel}">Kullanıcı</span>
+                        </div>
+                        <div class="row" style="justify-content: space-between;">
+                            <span class="muted">Kayıt tarihi</span>
+                            <span th:text="${@fmt.date(currentUser.createdAt)}">01.01.2026</span>
+                        </div>
+                        <div class="row" style="justify-content: space-between;">
+                            <span class="muted">Durum</span>
+                            <span class="badge status-done">Aktif</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2>Şifre değiştir</h2>
+                        <p>Mevcut şifrenizi doğrulayarak yeni şifre belirleyin.</p>
+                    </div>
+                </div>
+                <form th:action="@{/profile/password}" th:object="${passwordForm}" method="post" class="card-body">
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert-error">
+                        <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+                    </div>
+
+                    <div class="form-grid" style="grid-template-columns: 1fr;">
+                        <div class="field">
+                            <label for="currentPassword">Mevcut şifre</label>
+                            <input id="currentPassword" type="password" th:field="*{currentPassword}" autocomplete="current-password">
+                            <span class="field-error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="newPassword">Yeni şifre</label>
+                            <input id="newPassword" type="password" th:field="*{newPassword}" autocomplete="new-password">
+                            <span class="field-error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="confirmPassword">Yeni şifre tekrarı</label>
+                            <input id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password">
+                            <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">Şifreyi güncelle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

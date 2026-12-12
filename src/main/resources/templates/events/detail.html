@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Etkinlik Detayı', ~{::section})}">
+<body>
+<section th:fragment="content">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Etkinlik</p>
+            <h1>Detay</h1>
+            <p class="subtitle">Etkinlik bilgileri, durum işlemleri ve hatırlatmalar.</p>
+        </div>
+        <div class="head-actions">
+            <a class="btn btn-secondary" th:href="@{/events}">Listeye dön</a>
+            <a class="btn btn-primary" th:href="@{/events/{id}/edit(id=${event.id})}">Düzenle</a>
+        </div>
+    </div>
+
+    <div class="grid grid-main">
+        <div class="stack">
+            <div class="detail-hero">
+                <div class="event-category">
+                    <span class="category-dot" th:style="|background: ${event.categoryColorOr}|"></span>
+                    <span class="small muted" th:text="${event.categoryNameOr}">Kategorisiz</span>
+                </div>
+                <h1 th:text="${event.title}">Etkinlik başlığı</h1>
+                <div class="row" style="margin-top: 10px;">
+                    <span class="badge" th:classappend="${event.statusClass}" th:text="${event.statusLabel}">Planlandı</span>
+                    <span class="badge" th:classappend="${event.priorityClass}" th:text="${event.priorityLabel}">Orta</span>
+                    <span class="badge" th:if="${event.overdue}" style="background:#fee2e2;color:#991b1b">Gecikmiş</span>
+                </div>
+                <div class="event-tags" th:if="${event.hasTags}" style="margin-top: 10px;">
+                    <span class="tag-badge" th:each="tagName : ${#strings.arraySplit(event.tagNames, ',')}"
+                          th:text="${#strings.trim(tagName)}">Proje</span>
+                </div>
+
+                <div class="detail-meta">
+                    <span><strong>Başlangıç:</strong> <span th:text="${@fmt.dateTime(event.startsAt)}">06.12.2026 09:00</span></span>
+                    <span><strong>Bitiş:</strong> <span th:text="${@fmt.dateTime(event.endsAt)}">06.12.2026 10:00</span></span>
+                    <span><strong>Süre:</strong> <span th:text="${@fmt.duration(event.durationMinutes)}">1 sa</span></span>
+                    <span th:if="${!#strings.isEmpty(event.location)}"><strong>Yer:</strong> <span th:text="${event.location}">Ofis</span></span>
+                </div>
+
+                <div class="detail-description" th:if="${!#strings.isEmpty(event.description)}" th:text="${event.description}">
+                    Etkinlik açıklaması
+                </div>
+                <div class="detail-description muted" th:if="${#strings.isEmpty(event.description)}">
+                    Bu etkinlik için açıklama girilmemiş.
+                </div>
+
+                <div class="form-actions">
+                    <form th:if="${!event.done}" th:action="@{/events/{id}/status(id=${event.id})}" method="post" class="inline-form">
+                        <input type="hidden" name="status" value="DONE">
+                        <button class="btn btn-success btn-sm" type="submit">Tamamlandı olarak işaretle</button>
+                    </form>
+                    <form th:if="${event.done or event.cancelled}" th:action="@{/events/{id}/status(id=${event.id})}" method="post" class="inline-form">
+                        <input type="hidden" name="status" value="PLANNED">
+                        <button class="btn btn-secondary btn-sm" type="submit">Planlandıya al</button>
+                    </form>
+                    <form th:if="${!event.cancelled}" th:action="@{/events/{id}/status(id=${event.id})}" method="post" class="inline-form">
+                        <input type="hidden" name="status" value="CANCELLED">
+                        <button class="btn btn-secondary btn-sm" type="submit">İptal et</button>
+                    </form>
+                    <form th:action="@{/events/{id}/delete(id=${event.id})}" method="post" class="inline-form"
+                          onsubmit="return confirm('Bu etkinliği silmek istediğinize emin misiniz?');">
+                        <button class="btn btn-danger btn-sm" type="submit">Sil</button>
+                    </form>
+                    <span class="spacer"></span>
+                    <span class="muted small" th:text="|Kayıt #${event.id}|">Kayıt #1</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h2>Hatırlatmalar</h2>
+                    <p>Etkinlik başlangıcından önce çalışacak hatırlatmalar.</p>
+                </div>
+                <span class="badge status-planned" th:text="${#lists.size(reminders)} + ' kayıt'">0 kayıt</span>
+            </div>
+
+            <div class="reminder-item" th:each="reminder : ${reminders}">
+                <div class="reminder-time" th:text="${@fmt.time(reminder.remindAt)}">08:30</div>
+                <div class="reminder-body">
+                    <div class="row">
+                        <strong th:text="${@fmt.date(reminder.remindAt)}">06.12.2026</strong>
+                        <span class="badge" th:classappend="${reminder.sent ? 'status-done' : 'status-planned'}"
+                              th:text="${reminder.sent ? 'Gönderildi' : 'Bekliyor'}">Bekliyor</span>
+                    </div>
+                    <div class="small muted" th:if="${!#strings.isEmpty(reminder.message)}" th:text="${reminder.message}">Hatırlatma mesajı</div>
+
+                    <details class="audit-json">
+                        <summary>Düzenle</summary>
+                        <form th:action="@{/events/{eventId}/reminders/{reminderId}(eventId=${event.id}, reminderId=${reminder.id})}"
+                              method="post" class="reminder-edit">
+                            <div class="field">
+                                <label th:for="|remindAt-${reminder.id}|">Zaman</label>
+                                <input th:id="|remindAt-${reminder.id}|" type="datetime-local" name="remindAt"
+                                       th:value="${@fmt.input(reminder.remindAt)}" required>
+                            </div>
+                            <div class="field">
+                                <label th:for="|message-${reminder.id}|">Mesaj</label>
+                                <input th:id="|message-${reminder.id}|" type="text" name="message"
+                                       th:value="${reminder.message}" placeholder="Hatırlatma mesajı">
+                            </div>
+                            <button class="btn btn-primary btn-sm" type="submit">Kaydet</button>
+                        </form>
+                    </details>
+                </div>
+                <form th:action="@{/events/{eventId}/reminders/{reminderId}/delete(eventId=${event.id}, reminderId=${reminder.id})}"
+                      method="post" class="inline-form"
+                      onsubmit="return confirm('Hatırlatmayı silmek istediğinize emin misiniz?');">
+                    <button class="icon-btn" type="submit" title="Sil">×</button>
+                </form>
+            </div>
+
+            <div class="empty" th:if="${#lists.isEmpty(reminders)}">
+                <strong>Henüz hatırlatma yok.</strong>
+                Aşağıdaki formdan yeni bir hatırlatma ekleyebilirsiniz.
+            </div>
+
+            <form th:action="@{/events/{id}/reminders(id=${event.id})}" method="post" class="reminder-form">
+                <div class="field">
+                    <label for="remindAt">Yeni hatırlatma zamanı</label>
+                    <input id="remindAt" type="datetime-local" name="remindAt"
+                           th:value="${@fmt.input(reminderForm.remindAt)}" required>
+                </div>
+                <div class="field">
+                    <label for="message">Mesaj</label>
+                    <input id="message" type="text" name="message" placeholder="Örn. Toplantıdan 30 dakika önce">
+                </div>
+                <button class="btn btn-primary btn-sm" type="submit">Ekle</button>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

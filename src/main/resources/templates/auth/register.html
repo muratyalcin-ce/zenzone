@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kayıt Ol · ZenZone</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <span class="brand-mark">Z</span>
+            <div>
+                <strong>ZenZone</strong>
+                <small>Kişisel Ajanda</small>
+            </div>
+        </div>
+
+        <h1 class="auth-title">Hesap oluşturun</h1>
+        <p class="auth-subtitle">Kendi ajandanızı planlamaya hemen başlayın.</p>
+
+        <form th:action="@{/register}" th:object="${form}" method="post" class="auth-form">
+            <div th:if="${#fields.hasGlobalErrors()}" class="auth-alert error">
+                <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+            </div>
+
+            <div class="field">
+                <label for="fullName">Ad soyad</label>
+                <input id="fullName" type="text" th:field="*{fullName}" autocomplete="name" autofocus>
+                <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+            </div>
+
+            <div class="field">
+                <label for="username">Kullanıcı adı</label>
+                <input id="username" type="text" th:field="*{username}" autocomplete="username">
+                <span class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+            </div>
+
+            <div class="field">
+                <label for="email">E-posta</label>
+                <input id="email" type="email" th:field="*{email}" autocomplete="email">
+                <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+            </div>
+
+            <div class="field">
+                <label for="password">Şifre</label>
+                <input id="password" type="password" th:field="*{password}" autocomplete="new-password">
+                <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+            </div>
+
+            <div class="field">
+                <label for="confirmPassword">Şifre tekrarı</label>
+                <input id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password">
+                <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kayıt Ol</button>
+        </form>
+
+        <div class="auth-footer">
+            Zaten hesabınız var mı? <a th:href="@{/login}">Giriş yapın</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

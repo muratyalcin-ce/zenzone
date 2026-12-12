@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(${editing ? 'Kategoriyi Düzenle' : 'Yeni Kategori'}, ~{::section})}">
+<body>
+<section th:fragment="content">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow" th:text="${editing ? 'Düzenleme' : 'Yeni kayıt'}">Yeni kayıt</p>
+            <h1 th:text="${editing ? 'Kategoriyi düzenle' : 'Yeni kategori'}">Yeni kategori</h1>
+            <p class="subtitle">Kategori adı ve rengi etkinlik listelerinde görünür.</p>
+        </div>
+        <div class="head-actions">
+            <a class="btn btn-secondary" th:href="@{/categories}">Listeye dön</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <form th:action="${editing} ? @{/categories/{id}(id=${form.id})} : @{/categories}"
+              th:object="${form}" method="post" class="card-body">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert-error">
+                <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+            </div>
+
+            <input type="hidden" th:field="*{id}">
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="name">Kategori adı</label>
+                    <input id="name" type="text" th:field="*{name}" placeholder="Örn. İş" autofocus>
+                    <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="color">Renk</label>
+                    <input id="color" type="color" th:field="*{color}">
+                    <span class="hint">Etkinliklerde kullanılacak kategori rengi.</span>
+                    <span class="field-error" th:if="${#fields.hasErrors('color')}" th:errors="*{color}"></span>
+                </div>
+
+                <div class="field full">
+                    <label for="description">Açıklama</label>
+                    <textarea id="description" th:field="*{description}" placeholder="Kategori ile ilgili kısa açıklama..."></textarea>
+                    <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit" th:text="${editing ? 'Değişiklikleri Kaydet' : 'Kategoriyi Oluştur'}">Kategoriyi Oluştur</button>
+                <a class="btn btn-secondary" th:href="@{/categories}">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</section>
+</body>
+</html>

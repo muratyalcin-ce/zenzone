@@ -1,0 +1,114 @@
+@startuml ZenZone-UML
+!theme plain
+hide methods
+hide circle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor White
+    BorderColor #34495E
+    ArrowColor #4F46E5
+    FontColor #2C3E50
+}
+
+title ZenZone - Veritabanı UML Sınıf Diyagramı
+
+class Role {
+    + roleId : Long <<PK>>
+    + name : String <<UK>>
+    + description : String
+}
+
+class AppUser {
+    + userId : Long <<PK>>
+    + username : String <<UK>>
+    + email : String <<UK>>
+    + passwordHash : String
+    + fullName : String
+    + roleId : Long <<FK>>
+    + active : boolean
+    + createdAt : OffsetDateTime
+    + updatedAt : OffsetDateTime
+}
+
+class Category {
+    + categoryId : Long <<PK>>
+    + userId : Long <<FK>>
+    + name : String
+    + color : String
+    + description : String
+    + createdAt : OffsetDateTime
+    + updatedAt : OffsetDateTime
+}
+
+class Tag {
+    + tagId : Long <<PK>>
+    + userId : Long <<FK>>
+    + name : String
+    + color : String
+    + createdAt : OffsetDateTime
+    + updatedAt : OffsetDateTime
+}
+
+class AgendaEvent {
+    + eventId : Long <<PK>>
+    + userId : Long <<FK>>
+    + categoryId : Long <<FK>>
+    + title : String
+    + description : String
+    + location : String
+    + startsAt : OffsetDateTime
+    + endsAt : OffsetDateTime
+    + status : EventStatus
+    + priority : int
+    + createdAt : OffsetDateTime
+    + updatedAt : OffsetDateTime
+}
+
+class EventTag {
+    + eventId : Long <<PK, FK>>
+    + tagId : Long <<PK, FK>>
+}
+
+class Reminder {
+    + reminderId : Long <<PK>>
+    + eventId : Long <<FK>>
+    + remindAt : OffsetDateTime
+    + message : String
+    + sent : boolean
+    + createdAt : OffsetDateTime
+    + updatedAt : OffsetDateTime
+}
+
+class AuditLog {
+    + auditId : Long <<PK>>
+    + tableName : String
+    + operation : String
+    + recordId : Long
+    + changedAt : OffsetDateTime
+    + oldValues : String
+    + newValues : String
+}
+
+enum EventStatus {
+    PLANNED
+    DONE
+    CANCELLED
+}
+
+Role "1" -- "0..*" AppUser : has
+AppUser "1" -- "0..*" Category : owns
+AppUser "1" -- "0..*" Tag : owns
+AppUser "1" -- "0..*" AgendaEvent : creates
+Category "0..1" -- "0..*" AgendaEvent : classifies
+AgendaEvent "1" -- "0..*" Reminder : has
+AgendaEvent "1" -- "0..*" EventTag : tagged with
+Tag "1" -- "0..*" EventTag : labels
+AgendaEvent --> EventStatus : status
+
+note bottom of AuditLog
+  Trigger'ların ürettiği değişiklik kayıtlarını tutan
+  teknik log sınıfıdır. İş verisi modelinin parçası değildir.
+end note
+
+@enduml

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Etiketler', ~{::section})}">
+<body>
+<section th:fragment="content">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Ajanda</p>
+            <h1>Etiketler</h1>
+            <p class="subtitle">Etkinliklerinizi birden fazla etiketle etiketleyin.</p>
+        </div>
+        <div class="head-actions">
+            <a class="btn btn-primary" th:href="@{/tags/new}">+ Yeni Etiket</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Etiket listesi</h2>
+                <p><span th:text="${#lists.size(tags)}">0</span> etiket tanımlı.</p>
+            </div>
+        </div>
+
+        <div class="table-wrap" th:if="${!#lists.isEmpty(tags)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Etiket</th>
+                    <th>Renk</th>
+                    <th style="width: 150px;">İşlemler</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="tag : ${tags}">
+                    <td>
+                        <div class="row">
+                            <span class="category-dot" th:style="|background: ${tag.color}|"></span>
+                            <span class="table-title" th:text="${tag.name}">Proje</span>
+                        </div>
+                    </td>
+                    <td class="mono small" th:text="${tag.color}">#2563eb</td>
+                    <td>
+                        <div class="row">
+                            <a class="btn btn-secondary btn-sm" th:href="@{/tags/{id}/edit(id=${tag.id})}">Düzenle</a>
+                            <form th:action="@{/tags/{id}/delete(id=${tag.id})}" method="post"
+                                  class="inline-form"
+                                  onsubmit="return confirm('Bu etiketi silmek istediğinize emin misiniz? Etkinliklerden etiket bağlantıları kaldırılacak.');">
+                                <button class="btn btn-danger btn-sm" type="submit">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="empty" th:if="${#lists.isEmpty(tags)}">
+            <strong>Henüz etiket yok.</strong>
+            Etkinliklerinizi çoklu etiketlemek için ilk etiketinizi oluşturun.
+        </div>
+    </div>
+</section>
+</body>
+</html>

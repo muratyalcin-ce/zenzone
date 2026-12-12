@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="row(event)" class="event-row">
+    <div class="event-time">
+        <strong th:text="${@fmt.time(event.startsAt)}">09:00</strong>
+        <span th:text="${@fmt.shortDate(event.startsAt)}">01 Oca</span>
+    </div>
+    <div class="event-body">
+        <div class="event-title">
+            <a th:href="@{/events/{id}(id=${event.id})}" th:text="${event.title}">Etkinlik başlığı</a>
+            <span class="badge" th:classappend="${event.statusClass}" th:text="${event.statusLabel}">Planlandı</span>
+            <span class="badge" th:classappend="${event.priorityClass}" th:text="${event.priorityLabel}">Orta</span>
+            <span class="badge" th:if="${event.overdue}" style="background:#fee2e2;color:#991b1b">Gecikmiş</span>
+        </div>
+        <div class="event-meta">
+            <span class="event-category">
+                <span class="category-dot" th:style="|background: ${event.categoryColorOr}|"></span>
+                <span th:text="${event.categoryNameOr}">Kategorisiz</span>
+            </span>
+            <span class="event-tags" th:if="${event.hasTags}">
+                <span class="tag-badge" th:each="tagName : ${#strings.arraySplit(event.tagNames, ',')}"
+                      th:text="${#strings.trim(tagName)}">Proje</span>
+            </span>
+            <span th:if="${!#strings.isEmpty(event.location)}" th:text="${event.location}">Ofis</span>
+            <span th:text="${@fmt.duration(event.durationMinutes)}">1 sa</span>
+            <span th:if="${event.reminderCount > 0}" th:text="${event.reminderCount} + ' hatırlatma'">1 hatırlatma</span>
+        </div>
+    </div>
+    <div class="event-actions">
+        <a class="btn btn-secondary btn-sm" th:href="@{/events/{id}/edit(id=${event.id})}">Düzenle</a>
+    </div>
+</div>
+
+</body>
+</html>

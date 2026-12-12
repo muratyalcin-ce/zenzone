@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Etkinlikler', ~{::section})}">
+<body>
+<section th:fragment="content">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Ajanda</p>
+            <h1>Etkinlikler</h1>
+            <p class="subtitle">Tarih, kategori, durum ve metin ile etkinliklerinizi filtreleyin.</p>
+        </div>
+        <div class="head-actions">
+            <a class="btn btn-primary" th:href="@{/events/new}">+ Yeni Etkinlik</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <form th:action="@{/events}" method="get" th:object="${filter}" class="filter-bar">
+            <div class="field">
+                <label for="from">Başlangıç</label>
+                <input id="from" type="date" th:field="*{from}">
+            </div>
+            <div class="field">
+                <label for="to">Bitiş</label>
+                <input id="to" type="date" th:field="*{to}">
+            </div>
+            <div class="field">
+                <label for="categoryId">Kategori</label>
+                <select id="categoryId" th:field="*{categoryId}">
+                    <option value="">Tümü</option>
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:text="${category.name}">İş</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="tagId">Etiket</label>
+                <select id="tagId" th:field="*{tagId}">
+                    <option value="">Tümü</option>
+                    <option th:each="tag : ${tags}"
+                            th:value="${tag.id}"
+                            th:text="${tag.name}">Proje</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="status">Durum</label>
+                <select id="status" th:field="*{status}">
+                    <option value="">Tümü</option>
+                    <option value="PLANNED">Planlandı</option>
+                    <option value="DONE">Tamamlandı</option>
+                    <option value="CANCELLED">İptal edildi</option>
+                </select>
+            </div>
+            <div class="field wide">
+                <label for="q">Ara</label>
+                <input id="q" type="search" th:field="*{q}" placeholder="Başlık, açıklama veya yer...">
+            </div>
+            <div class="row">
+                <button class="btn btn-primary" type="submit">Filtrele</button>
+                <a class="btn btn-secondary" th:href="@{/events}">Sıfırla</a>
+            </div>
+        </form>
+
+        <div class="card-head" style="border-top: 0;">
+            <div>
+                <h2>Sonuçlar</h2>
+                <p><span th:text="${#lists.size(events)}">0</span> etkinlik bulundu.</p>
+            </div>
+        </div>
+
+        <div class="event-list" th:if="${!#lists.isEmpty(events)}">
+            <th:block th:each="event : ${events}">
+                <div th:replace="~{fragments/event :: row(${event})}"></div>
+            </th:block>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(events)}">
+            <strong>Bu filtreye uygun etkinlik yok.</strong>
+            Tarih aralığını değiştirin veya yeni bir etkinlik ekleyin.
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hata · ZenZone</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <span class="brand-mark">Z</span>
+            <div>
+                <strong>ZenZone</strong>
+                <small>Kişisel Ajanda</small>
+            </div>
+        </div>
+        <p class="eyebrow" th:text="|Hata ${status}|">Hata 500</p>
+        <h1 class="auth-title" th:text="${error} ?: 'Beklenmeyen bir hata oluştu'">Beklenmeyen bir hata oluştu</h1>
+        <p class="auth-subtitle" th:text="${message} ?: 'İşlem tamamlanamadı. Lütfen tekrar deneyin.'">
+            İşlem tamamlanamadı.
+        </p>
+        <div class="row">
+            <a class="btn btn-primary" th:href="@{/dashboard}">Gösterge paneline dön</a>
+            <a class="btn btn-secondary" th:href="@{/login}">Giriş sayfası</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

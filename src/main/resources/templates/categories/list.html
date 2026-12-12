@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Kategoriler', ~{::section})}">
+<body>
+<section th:fragment="content">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Ajanda</p>
+            <h1>Kategoriler</h1>
+            <p class="subtitle">Etkinliklerinizi renkli kategorilerle düzenleyin.</p>
+        </div>
+        <div class="head-actions">
+            <a class="btn btn-primary" th:href="@{/categories/new}">+ Yeni Kategori</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Kategori listesi</h2>
+                <p><span th:text="${#lists.size(categories)}">0</span> kategori tanımlı.</p>
+            </div>
+        </div>
+
+        <div class="table-wrap" th:if="${!#lists.isEmpty(categories)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Kategori</th>
+                    <th>Açıklama</th>
+                    <th>Renk</th>
+                    <th style="width: 150px;">İşlemler</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="category : ${categories}">
+                    <td>
+                        <div class="row">
+                            <span class="category-dot" th:style="|background: ${category.color}|"></span>
+                            <span class="table-title" th:text="${category.name}">İş</span>
+                        </div>
+                    </td>
+                    <td class="muted" th:text="${category.description ?: '—'}">Açıklama</td>
+                    <td class="mono small" th:text="${category.color}">#2563eb</td>
+                    <td>
+                        <div class="row">
+                            <a class="btn btn-secondary btn-sm" th:href="@{/categories/{id}/edit(id=${category.id})}">Düzenle</a>
+                            <form th:action="@{/categories/{id}/delete(id=${category.id})}" method="post"
+                                  class="inline-form"
+                                  onsubmit="return confirm('Bu kategoriyi silmek istediğinize emin misiniz? Etkinlikler kategorisiz kalacak.');">
+                                <button class="btn btn-danger btn-sm" type="submit">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="empty" th:if="${#lists.isEmpty(categories)}">
+            <strong>Henüz kategori yok.</strong>
+            Etkinliklerinizi gruplamak için ilk kategorinizi oluşturun.
+        </div>
+    </div>
+</section>
+</body>
+</html>

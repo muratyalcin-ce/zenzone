@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(${editing ? 'Etkinliği Düzenle' : 'Yeni Etkinlik'}, ~{::section})}">
+<body>
+<section th:fragment="content">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow" th:text="${editing ? 'Düzenleme' : 'Yeni kayıt'}">Yeni kayıt</p>
+            <h1 th:text="${editing ? 'Etkinliği düzenle' : 'Yeni etkinlik'}">Yeni etkinlik</h1>
+            <p class="subtitle">Etkinlik bilgilerini ve zaman aralığını girin. Çakışan etkinlikler veritabanı tarafından engellenir.</p>
+        </div>
+        <div class="head-actions">
+            <a class="btn btn-secondary" th:href="@{/events}">Listeye dön</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <form th:action="${editing} ? @{/events/{id}(id=${form.id})} : @{/events}"
+              th:object="${form}" method="post" class="card-body">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert-error">
+                <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+            </div>
+
+            <input type="hidden" th:field="*{id}">
+
+            <div class="form-grid">
+                <div class="field full">
+                    <label for="title">Başlık</label>
+                    <input id="title" type="text" th:field="*{title}" placeholder="Örn. Proje toplantısı" autofocus>
+                    <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="categoryId">Kategori</label>
+                    <select id="categoryId" th:field="*{categoryId}">
+                        <option value="">Kategorisiz</option>
+                        <option th:each="category : ${categories}"
+                                th:value="${category.id}"
+                                th:text="${category.name}">İş</option>
+                    </select>
+                    <span class="hint">Kategoriyi daha sonra da değiştirebilirsiniz.</span>
+                </div>
+
+                <div class="field">
+                    <label for="priority">Öncelik</label>
+                    <select id="priority" th:field="*{priority}">
+                        <option value="1">Yüksek</option>
+                        <option value="2">Orta</option>
+                        <option value="3">Düşük</option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('priority')}" th:errors="*{priority}"></span>
+                </div>
+
+                <div class="field full" th:if="${!#lists.isEmpty(tags)}">
+                    <label>Etiketler</label>
+                    <div class="tag-picker">
+                        <label class="tag-option" th:each="tag : ${tags}">
+                            <input type="checkbox" th:field="*{tagIds}" th:value="${tag.id}">
+                            <span class="category-dot" th:style="|background: ${tag.color}|"></span>
+                            <span th:text="${tag.name}">Proje</span>
+                        </label>
+                    </div>
+                    <span class="hint">Birden fazla etiket seçebilirsiniz.</span>
+                </div>
+                <div class="field full" th:if="${#lists.isEmpty(tags)}">
+                    <span class="hint">Henüz etiket yok. <a th:href="@{/tags/new}">Etiket oluşturun</a>.</span>
+                </div>
+
+                <div class="field">
+                    <label for="startsAt">Başlangıç</label>
+                    <input id="startsAt" type="datetime-local" th:field="*{startsAt}">
+                    <span class="field-error" th:if="${#fields.hasErrors('startsAt')}" th:errors="*{startsAt}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="endsAt">Bitiş</label>
+                    <input id="endsAt" type="datetime-local" th:field="*{endsAt}">
+                    <span class="field-error" th:if="${#fields.hasErrors('endsAt')}" th:errors="*{endsAt}"></span>
+                    <span class="field-error" th:if="${#fields.hasErrors('timeRangeValid')}" th:errors="*{timeRangeValid}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="location">Yer</label>
+                    <input id="location" type="text" th:field="*{location}" placeholder="Örn. Ofis, kütüphane">
+                    <span class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></span>
+                </div>
+
+                <div class="field" th:if="${editing}">
+                    <label for="status">Durum</label>
+                    <select id="status" th:field="*{status}">
+                        <option value="PLANNED">Planlandı</option>
+                        <option value="DONE">Tamamlandı</option>
+                        <option value="CANCELLED">İptal edildi</option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></span>
+                </div>
+
+                <div class="field full">
+                    <label for="description">Açıklama</label>
+                    <textarea id="description" th:field="*{description}" placeholder="Etkinlik ile ilgili notlar..."></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit" th:text="${editing ? 'Değişiklikleri Kaydet' : 'Etkinliği Oluştur'}">Etkinliği Oluştur</button>
+                <a class="btn btn-secondary" th:href="@{/events}">Vazgeç</a>
+                <span class="spacer"></span>
+                <span class="muted small">Aynı kullanıcı için çakışan zaman aralıkları kabul edilmez.</span>
+            </div>
+        </form>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Kullanıcılar', ~{::section})}">
+<body>
+<section th:fragment="content">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Yönetim</p>
+            <h1>Kullanıcılar</h1>
+            <p class="subtitle">Kullanıcı hesaplarını, rolleri ve aktiflik durumlarını yönetin.</p>
+        </div>
+        <div class="head-actions">
+            <a class="btn btn-primary" th:href="@{/admin/users/new}">+ Yeni Kullanıcı</a>
+        </div>
+    </div>
+
+    <div class="grid grid-3" style="margin-bottom: 18px;">
+        <div class="stat-card">
+            <span class="stat-label">Toplam kullanıcı</span>
+            <strong class="stat-value" th:text="${#lists.size(users)}">3</strong>
+            <span class="stat-note">kayıtlı hesap</span>
+        </div>
+        <div class="stat-card stat-success">
+            <span class="stat-label">Aktif kullanıcı</span>
+            <strong class="stat-value" th:text="${activeCount}">3</strong>
+            <span class="stat-note">giriş yapabilir</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Yönetici</span>
+            <strong class="stat-value" th:text="${adminCount}">1</strong>
+            <span class="stat-note">admin rolüne sahip</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Hesap listesi</h2>
+                <p>Silme işlemi kullanıcıya ait etkinlik ve kategorileri de siler.</p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Kullanıcı</th>
+                    <th>E-posta</th>
+                    <th>Rol</th>
+                    <th>Durum</th>
+                    <th>Kayıt</th>
+                    <th style="width: 230px;">İşlemler</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${users}">
+                    <td>
+                        <div class="row">
+                            <span class="avatar" th:text="${user.initials}">DK</span>
+                            <div>
+                                <div class="table-title" th:text="${user.fullName}">Demo Kullanıcı</div>
+                                <div class="table-sub" th:text="|@${user.username}|">@demo</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="muted" th:text="${user.email}">demo@zenzone.local</td>
+                    <td>
+                        <span class="role-pill" th:classappend="${user.admin ? 'role-admin' : 'role-user'}"
+                              th:text="${user.roleLabel}">Kullanıcı</span>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="${user.active ? 'status-done' : 'status-cancelled'}"
+                              th:text="${user.active ? 'Aktif' : 'Pasif'}">Aktif</span>
+                    </td>
+                    <td class="muted small" th:text="${@fmt.date(user.createdAt)}">01.01.2026</td>
+                    <td>
+                        <div class="row">
+                            <a class="btn btn-secondary btn-sm" th:href="@{/admin/users/{id}/edit(id=${user.id})}">Düzenle</a>
+                            <form th:if="${user.id != currentUser.id}"
+                                  th:action="@{/admin/users/{id}/toggle(id=${user.id})}" method="post" class="inline-form">
+                                <button class="btn btn-secondary btn-sm" type="submit"
+                                        th:text="${user.active ? 'Pasife al' : 'Aktifleştir'}">Pasife al</button>
+                            </form>
+                            <form th:if="${user.id != currentUser.id}"
+                                  th:action="@{/admin/users/{id}/delete(id=${user.id})}" method="post" class="inline-form"
+                                  onsubmit="return confirm('Kullanıcıyı ve tüm ajanda kayıtlarını silmek istediğinize emin misiniz?');">
+                                <button class="btn btn-danger btn-sm" type="submit">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

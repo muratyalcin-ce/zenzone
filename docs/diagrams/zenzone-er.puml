@@ -1,0 +1,118 @@
+@startuml ZenZone-ER
+!theme plain
+hide methods
+hide stereotypes
+skinparam linetype ortho
+skinparam shadowing false
+skinparam entity {
+    BackgroundColor White
+    BorderColor #34495E
+    FontColor #2C3E50
+}
+
+title ZenZone - Fiziksel Veritabanı ER Diyagramı
+
+entity "ROLE" as role {
+    * role_id : SMALLSERIAL <<PK>>
+    --
+    name : VARCHAR(30) <<UK>>
+    description : VARCHAR(255)
+}
+
+entity "APP_USER" as app_user {
+    * user_id : BIGSERIAL <<PK>>
+    --
+    username : VARCHAR(50) <<UK>>
+    email : VARCHAR(255) <<UK>>
+    password_hash : VARCHAR(100)
+    full_name : VARCHAR(100)
+    role_id : SMALLINT <<FK>>
+    is_active : BOOLEAN
+    created_at : TIMESTAMPTZ
+    updated_at : TIMESTAMPTZ
+}
+
+entity "CATEGORY" as category {
+    * category_id : BIGSERIAL <<PK>>
+    --
+    user_id : BIGINT <<FK>>
+    name : VARCHAR(60)
+    color : VARCHAR(7)
+    description : VARCHAR(255)
+    created_at : TIMESTAMPTZ
+    updated_at : TIMESTAMPTZ
+}
+
+entity "TAG" as tag {
+    * tag_id : BIGSERIAL <<PK>>
+    --
+    user_id : BIGINT <<FK>>
+    name : VARCHAR(50)
+    color : VARCHAR(7)
+    created_at : TIMESTAMPTZ
+    updated_at : TIMESTAMPTZ
+}
+
+entity "AGENDA_EVENT" as agenda_event {
+    * event_id : BIGSERIAL <<PK>>
+    --
+    user_id : BIGINT <<FK>>
+    category_id : BIGINT <<FK, nullable>>
+    title : VARCHAR(150)
+    description : TEXT
+    location : VARCHAR(200)
+    starts_at : TIMESTAMPTZ
+    ends_at : TIMESTAMPTZ
+    status : VARCHAR(20)
+    priority : SMALLINT
+    created_at : TIMESTAMPTZ
+    updated_at : TIMESTAMPTZ
+}
+
+entity "EVENT_TAG" as event_tag {
+    * event_id : BIGINT <<PK, FK>>
+    * tag_id : BIGINT <<PK, FK>>
+}
+
+entity "REMINDER" as reminder {
+    * reminder_id : BIGSERIAL <<PK>>
+    --
+    event_id : BIGINT <<FK>>
+    remind_at : TIMESTAMPTZ
+    message : VARCHAR(255)
+    is_sent : BOOLEAN
+    created_at : TIMESTAMPTZ
+    updated_at : TIMESTAMPTZ
+}
+
+entity "AUDIT_LOG" as audit_log {
+    * audit_id : BIGSERIAL <<PK>>
+    --
+    table_name : VARCHAR(60)
+    operation : CHAR(1)
+    record_id : BIGINT
+    changed_at : TIMESTAMPTZ
+    old_values : JSONB
+    new_values : JSONB
+}
+
+role ||--o{ app_user : "has"
+app_user ||--o{ category : "owns"
+app_user ||--o{ tag : "owns"
+app_user ||--o{ agenda_event : "creates"
+category |o--o{ agenda_event : "classifies"
+agenda_event ||--o{ reminder : "has"
+agenda_event ||--o{ event_tag : "tagged with"
+tag ||--o{ event_tag : "labels"
+
+note bottom of audit_log
+  Trigger'lar tarafından yazılan teknik denetim tablosudur.
+  Diğer tablolara foreign key ile bağlı değildir.
+end note
+
+note bottom of event_tag
+  Etkinlik ve etiket arasındaki çoka-çok ilişkiyi çözen
+  birleşim (associative) tablosudur. Bileşik primary key içerir.
+end note
+
+@enduml

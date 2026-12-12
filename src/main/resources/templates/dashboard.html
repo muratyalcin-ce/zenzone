@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Gösterge Paneli', ~{::section})}">
+<body>
+<section th:fragment="content">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow" th:text="${@fmt.date(now)}">06.12.2026</p>
+            <h1>Merhaba, <span th:text="${currentUser.fullName}">Demo Kullanıcı</span></h1>
+            <p class="subtitle">Bugünün planı, yaklaşan etkinlikler ve ajanda özetiniz burada.</p>
+        </div>
+        <div class="head-actions">
+            <a class="btn btn-primary" th:href="@{/events/new}">+ Yeni Etkinlik</a>
+        </div>
+    </div>
+
+    <div class="grid grid-4">
+        <div class="stat-card">
+            <span class="stat-label">Bugün</span>
+            <strong class="stat-value" th:text="${stats.todayCount}">3</strong>
+            <span class="stat-note">etkinlik planlandı</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Bu hafta</span>
+            <strong class="stat-value" th:text="${stats.weekCount}">7</strong>
+            <span class="stat-note">önümüzdeki 7 gün</span>
+        </div>
+        <div class="stat-card stat-danger">
+            <span class="stat-label">Geciken</span>
+            <strong class="stat-value" th:text="${stats.overdueCount}">0</strong>
+            <span class="stat-note">tamamlanmamış etkinlik</span>
+        </div>
+        <div class="stat-card stat-success">
+            <span class="stat-label">Bu ay tamamlanan</span>
+            <strong class="stat-value" th:text="${stats.doneThisMonth}">1</strong>
+            <span class="stat-note">sonuçlandırılan etkinlik</span>
+        </div>
+    </div>
+
+    <div class="grid grid-main" style="margin-top: 18px;">
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h2>Bugünün ajandası</h2>
+                    <p th:text="|${@fmt.dayName(now)}, ${@fmt.date(now)}|">Cumartesi, 06.12.2026</p>
+                </div>
+                <a class="card-link" th:href="@{/events}">Tüm etkinlikler</a>
+            </div>
+
+            <div class="event-list" th:if="${!#lists.isEmpty(todayEvents)}">
+                <div class="event-row" th:each="event : ${todayEvents}">
+                    <div class="event-time">
+                        <strong th:text="${@fmt.time(event.startsAt)}">09:00</strong>
+                        <span th:text="${@fmt.shortDate(event.startsAt)}">01 Oca</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">
+                            <a th:href="@{/events/{id}(id=${event.id})}" th:text="${event.title}">Etkinlik</a>
+                            <span class="badge" th:classappend="${event.statusClass}" th:text="${event.statusLabel}">Planlandı</span>
+                        </div>
+                        <div class="event-meta">
+                            <span class="event-category">
+                                <span class="category-dot" th:style="|background: ${event.categoryColorOr}|"></span>
+                                <span th:text="${event.categoryNameOr}">Kategorisiz</span>
+                            </span>
+                            <span class="event-tags" th:if="${event.hasTags}">
+                                <span class="tag-badge" th:each="tagName : ${#strings.arraySplit(event.tagNames, ',')}"
+                                      th:text="${#strings.trim(tagName)}">Proje</span>
+                            </span>
+                            <span th:text="${@fmt.duration(event.durationMinutes)}">1 sa</span>
+                        </div>
+                    </div>
+                    <div class="event-actions">
+                        <a class="btn btn-secondary btn-sm" th:href="@{/events/{id}/edit(id=${event.id})}">Düzenle</a>
+                    </div>
+                </div>
+            </div>
+            <div class="empty" th:if="${#lists.isEmpty(todayEvents)}">
+                <strong>Bugün için etkinlik yok.</strong>
+                Yeni bir etkinlik ekleyerek gününüzü planlayabilirsiniz.
+            </div>
+        </div>
+
+        <div class="stack">
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2>Yaklaşan 7 gün</h2>
+                        <p>Önümüzdeki etkinlikler</p>
+                    </div>
+                    <a class="card-link" th:href="@{/reports}">Rapor</a>
+                </div>
+
+                <div class="event-list" th:if="${!#lists.isEmpty(upcomingEvents)}">
+                    <div class="event-row" th:each="event : ${upcomingEvents}">
+                        <div class="event-time">
+                            <strong th:text="${@fmt.time(event.startsAt)}">09:00</strong>
+                            <span th:text="${@fmt.shortDate(event.startsAt)}">01 Oca</span>
+                        </div>
+                        <div class="event-body">
+                            <div class="event-title">
+                                <a th:href="@{/events/{id}(id=${event.id})}" th:text="${event.title}">Etkinlik</a>
+                                <span class="badge" th:classappend="${event.statusClass}" th:text="${event.statusLabel}">Planlandı</span>
+                            </div>
+                            <div class="event-meta">
+                                <span class="event-tags" th:if="${event.hasTags}">
+                                    <span class="tag-badge" th:each="tagName : ${#strings.arraySplit(event.tagNames, ',')}"
+                                          th:text="${#strings.trim(tagName)}">Proje</span>
+                                </span>
+                                <span th:text="${@fmt.duration(event.durationMinutes)}">1 sa</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="empty" th:if="${#lists.isEmpty(upcomingEvents)}">
+                    <strong>Yaklaşan etkinlik yok.</strong>
+                    Takviminiz şu an boş görünüyor.
+                </div>
+            </div>
+
+            <div class="card" th:if="${isAdmin}">
+                <div class="card-body">
+                    <p class="eyebrow">Yönetici</p>
+                    <h3>Yönetim kısayolları</h3>
+                    <p class="muted small" style="margin: 8px 0 16px;">
+                        Kullanıcıları, denetim kayıtlarını ve sistem raporlarını buradan yönetebilirsiniz.
+                    </p>
+                    <div class="row">
+                        <a class="btn btn-secondary btn-sm" th:href="@{/admin/users}">Kullanıcılar</a>
+                        <a class="btn btn-secondary btn-sm" th:href="@{/admin/audit}">Denetim Kaydı</a>
+                        <a class="btn btn-secondary btn-sm" th:href="@{/admin/reports}">Raporlar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

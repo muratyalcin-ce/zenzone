@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(${editing ? 'Kullanıcıyı Düzenle' : 'Yeni Kullanıcı'}, ~{::section})}">
+<body>
+<section th:fragment="content">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow" th:text="${editing ? 'Düzenleme' : 'Yeni kayıt'}">Yeni kayıt</p>
+            <h1 th:text="${editing ? 'Kullanıcıyı düzenle' : 'Yeni kullanıcı'}">Yeni kullanıcı</h1>
+            <p class="subtitle">Kullanıcı adı, e-posta, rol ve hesap durumunu yönetin.</p>
+        </div>
+        <div class="head-actions">
+            <a class="btn btn-secondary" th:href="@{/admin/users}">Listeye dön</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <form th:action="${editing} ? @{/admin/users/{id}(id=${form.id})} : @{/admin/users}"
+              th:object="${form}" method="post" class="card-body">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert-error">
+                <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+            </div>
+
+            <input type="hidden" th:field="*{id}">
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="fullName">Ad soyad</label>
+                    <input id="fullName" type="text" th:field="*{fullName}" autofocus>
+                    <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="username">Kullanıcı adı</label>
+                    <input id="username" type="text" th:field="*{username}">
+                    <span class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="email">E-posta</label>
+                    <input id="email" type="email" th:field="*{email}">
+                    <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="role">Rol</label>
+                    <select id="role" th:field="*{role}">
+                        <option th:each="roleOption : ${roles}" th:value="${roleOption}"
+                                th:text="${roleOption == 'ADMIN' ? 'Yönetici' : 'Kullanıcı'}">Kullanıcı</option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="password">Şifre</label>
+                    <input id="password" type="password" th:field="*{password}" autocomplete="new-password"
+                           th:placeholder="${editing ? 'Boş bırakılırsa değişmez' : 'En az 6 karakter'}">
+                    <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                </div>
+
+                <div class="field">
+                    <label for="confirmPassword">Şifre tekrarı</label>
+                    <input id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password">
+                </div>
+
+                <div class="field full">
+                    <label class="row" style="gap: 8px; cursor: pointer;">
+                        <input type="checkbox" th:field="*{active}" style="width: 16px; height: 16px;">
+                        Hesap aktif
+                    </label>
+                    <span class="hint">Pasif hesaplar giriş yapamaz.</span>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit" th:text="${editing ? 'Değişiklikleri Kaydet' : 'Kullanıcıyı Oluştur'}">Kullanıcıyı Oluştur</button>
+                <a class="btn btn-secondary" th:href="@{/admin/users}">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</section>
+</body>
+</html>

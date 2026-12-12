@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('Yönetici Raporları', ~{::section})}">
+<body>
+<section th:fragment="content">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Yönetim</p>
+            <h1>Yönetici raporları</h1>
+            <p class="subtitle">Kullanıcı bazında ajanda kullanımı ve sistem geneli özet.</p>
+        </div>
+        <div class="head-actions">
+            <a class="btn btn-secondary" th:href="@{/admin/audit}">Denetim Kaydı</a>
+        </div>
+    </div>
+
+    <div class="grid grid-4" style="margin-bottom: 18px;">
+        <div class="stat-card">
+            <span class="stat-label">Toplam kullanıcı</span>
+            <strong class="stat-value" th:text="${#lists.size(users)}">3</strong>
+            <span class="stat-note">kayıtlı hesap</span>
+        </div>
+        <div class="stat-card stat-success">
+            <span class="stat-label">Aktif kullanıcı</span>
+            <strong class="stat-value" th:text="${activeUsers}">3</strong>
+            <span class="stat-note">giriş yapabilir</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Toplam etkinlik</span>
+            <strong class="stat-value" th:text="${totalEvents}">10</strong>
+            <span class="stat-note">tüm kullanıcılar</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Toplam kategori</span>
+            <strong class="stat-value" th:text="${totalCategories}">5</strong>
+            <span class="stat-note">tüm kullanıcılar</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Kullanıcı özeti</h2>
+                <p>Kullanıcı başına etkinlik, kategori ve son etkinlik zamanı.</p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Kullanıcı</th>
+                    <th>Rol</th>
+                    <th>Durum</th>
+                    <th>Etkinlik</th>
+                    <th>Kategori</th>
+                    <th>Son etkinlik</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${users}">
+                    <td>
+                        <div class="table-title" th:text="${user.fullName}">Demo Kullanıcı</div>
+                        <div class="table-sub" th:text="|@${user.username}|">@demo</div>
+                    </td>
+                    <td>
+                        <span class="role-pill" th:classappend="${user.roleName == 'ADMIN' ? 'role-admin' : 'role-user'}"
+                              th:text="${user.roleLabel}">Kullanıcı</span>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="${user.active ? 'status-done' : 'status-cancelled'}"
+                              th:text="${user.active ? 'Aktif' : 'Pasif'}">Aktif</span>
+                    </td>
+                    <td th:text="${user.eventCount}">5</td>
+                    <td th:text="${user.categoryCount}">4</td>
+                    <td>
+                        <span th:if="${user.lastEventAt != null}" th:text="${@fmt.dateTime(user.lastEventAt)}">06.12.2026 09:00</span>
+                        <span th:if="${user.lastEventAt == null}" class="muted">—</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

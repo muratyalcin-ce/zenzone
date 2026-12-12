@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Giriş · ZenZone</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <span class="brand-mark">Z</span>
+            <div>
+                <strong>ZenZone</strong>
+                <small>Kişisel Ajanda</small>
+            </div>
+        </div>
+
+        <h1 class="auth-title">Tekrar hoş geldiniz</h1>
+        <p class="auth-subtitle">Ajandanıza erişmek için giriş yapın.</p>
+
+        <div th:if="${param.error}" class="auth-alert error">
+            Kullanıcı adı veya şifre hatalı. Hesabınız pasif olabilir.
+        </div>
+        <div th:if="${param.logout}" class="auth-alert info">
+            Güvenli bir şekilde çıkış yaptınız.
+        </div>
+        <div th:if="${success}" class="auth-alert success" th:text="${success}"></div>
+
+        <form th:action="@{/login}" method="post" class="auth-form">
+            <div class="field">
+                <label for="username">Kullanıcı adı veya e-posta</label>
+                <input id="username" name="username" type="text" autocomplete="username" autofocus required>
+            </div>
+            <div class="field">
+                <label for="password">Şifre</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Giriş Yap</button>
+        </form>
+
+        <div class="demo-box">
+            <strong>Demo hesapları</strong><br>
+            Yönetici: <span class="mono">admin / admin123</span><br>
+            Kullanıcı: <span class="mono">demo / demo123</span>
+        </div>
+
+        <div class="auth-footer">
+            Hesabınız yok mu? <a th:href="@{/register}">Kayıt olun</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
